@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.KaoqinxinxiDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.entity.KaoqinxinxiEntity" id="kaoqinxinxiMap">
+        <result property="yuangonggonghao" column="yuangonggonghao"/>
+        <result property="bumen" column="bumen"/>
+        <result property="chuqinshijian" column="chuqinshijian"/>
+        <result property="qingjiatianshu" column="qingjiatianshu"/>
+        <result property="pingshijiaban" column="pingshijiaban"/>
+        <result property="zhoumojiaban" column="zhoumojiaban"/>
+        <result property="jiejiarijiaban" column="jiejiarijiaban"/>
+        <result property="chidaocishu" column="chidaocishu"/>
+        <result property="zaotuicishu" column="zaotuicishu"/>
+        <result property="queqintianshu" column="queqintianshu"/>
+        <result property="chuchatianshu" column="chuchatianshu"/>
+        <result property="dengjishijian" column="dengjishijian"/>
+    </resultMap>
+
+	<select id="selectListVO"
+		resultType="com.entity.vo.KaoqinxinxiVO" >
+		SELECT * FROM kaoqinxinxi  kaoqinxinxi         
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectVO"
+		resultType="com.entity.vo.KaoqinxinxiVO" >
+		SELECT  kaoqinxinxi.* FROM kaoqinxinxi  kaoqinxinxi 	
+ 		<where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+
+    <select id="selectListView"
+		resultType="com.entity.view.KaoqinxinxiView" >
+
+		SELECT  kaoqinxinxi.* FROM kaoqinxinxi  kaoqinxinxi 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectView"
+		resultType="com.entity.view.KaoqinxinxiView" >
+		SELECT * FROM kaoqinxinxi  kaoqinxinxi <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+
+
+</mapper>

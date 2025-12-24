@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.GongshangYiliaoPeichangDao">
+
+    <resultMap type="com.entity.GongshangYiliaoPeichangEntity" id="gongshangYiliaoPeichangMap">
+        <result property="id" column="id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="gongshangId" column="gongshang_id"/>
+        <result property="yiliaoJigou" column="yiliao_jigou"/>
+        <result property="yiliaoFeiyong" column="yiliao_feiyong"/>
+        <result property="yiliaoMingxi" column="yiliao_mingxi"/>
+        <result property="peichangJine" column="peichang_jine"/>
+        <result property="peichangFangshi" column="peichang_fangshi"/>
+        <result property="peichangShuoming" column="peichang_shuoming"/>
+        <result property="peichangZhuangtai" column="peichang_zhuangtai"/>
+        <result property="banliRen" column="banli_ren"/>
+        <result property="remark" column="remark"/>
+        <result property="addtime" column="addtime"/>
+    </resultMap>
+
+    <select id="selectListVO" resultType="com.entity.vo.GongshangYiliaoPeichangVO">
+        SELECT * FROM gongshangyiliaopeichang
+        <where>1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectVO" resultType="com.entity.vo.GongshangYiliaoPeichangVO">
+        SELECT gongshangyiliaopeichang.* FROM gongshangyiliaopeichang
+        <where>1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectListView" resultType="com.entity.view.GongshangYiliaoPeichangView">
+        SELECT gongshangyiliaopeichang.* FROM gongshangyiliaopeichang
+        <where>1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectListView" resultType="com.entity.view.GongshangYiliaoPeichangView">
+        SELECT gongshangyiliaopeichang.* FROM gongshangyiliaopeichang
+        <where>1=1 ${ew.sqlSegment}</where>
+    </select>
+
+    <select id="selectView" resultType="com.entity.view.GongshangYiliaoPeichangView">
+        SELECT * FROM gongshangyiliaopeichang
+        <where>1=1 ${ew.sqlSegment}</where>
+    </select>
+
+</mapper>
+

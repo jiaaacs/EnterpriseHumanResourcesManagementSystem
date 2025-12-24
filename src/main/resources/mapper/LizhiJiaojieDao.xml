@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.LizhiJiaojieDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.entity.LizhiJiaojieEntity" id="lizhijiaojieMap">
+        <result property="id" column="id"/>
+        <result property="lizhiId" column="lizhi_id"/>
+        <result property="jiaojieContent" column="jiaojie_content"/>
+        <result property="jiaojieRen" column="jiaojie_ren"/>
+        <result property="jiaojieDate" column="jiaojie_date"/>
+        <result property="jiaojieStatus" column="jiaojie_status"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+	<select id="selectList"
+		resultType="com.entity.LizhiJiaojieEntity" >
+		SELECT * FROM lizhi_jiaojie  lizhijiaojie         
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectListView"
+		resultType="com.entity.LizhiJiaojieEntity" >
+		SELECT  lizhijiaojie.* FROM lizhi_jiaojie  lizhijiaojie 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+</mapper>
+

@@ -1,0 +1,111 @@
+package com.entity.vo;
+
+import com.entity.PuguanEntity;
+
+import com.baomidou.mybatisplus.annotations.TableName;
+import java.util.Date;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import java.io.Serializable;
+ 
+
+/**
+ * 普管
+ * @author 
+ * @email 
+ * @date 2024-03-06 17:49:05
+ */
+public class PuguanVO  implements Serializable {
+	private static final long serialVersionUID = 1L;
+
+	 			
+	/**
+	 * 姓名
+	 */
+	
+	private String xingming;
+		
+	/**
+	 * 密码
+	 */
+	
+	private String mima;
+		
+	/**
+	 * 电话
+	 */
+	
+	private String dianhua;
+		
+	/**
+	 * 头像
+	 */
+	
+	private String touxiang;
+				
+	
+	/**
+	 * 设置：姓名
+	 */
+	 
+	public void setXingming(String xingming) {
+		this.xingming = xingming;
+	}
+	
+	/**
+	 * 获取：姓名
+	 */
+	public String getXingming() {
+		return xingming;
+	}
+				
+	
+	/**
+	 * 设置：密码
+	 */
+	 
+	public void setMima(String mima) {
+		this.mima = mima;
+	}
+	
+	/**
+	 * 获取：密码
+	 */
+	public String getMima() {
+		return mima;
+	}
+				
+	
+	/**
+	 * 设置：电话
+	 */
+	 
+	public void setDianhua(String dianhua) {
+		this.dianhua = dianhua;
+	}
+	
+	/**
+	 * 获取：电话
+	 */
+	public String getDianhua() {
+		return dianhua;
+	}
+				
+	
+	/**
+	 * 设置：头像
+	 */
+	 
+	public void setTouxiang(String touxiang) {
+		this.touxiang = touxiang;
+	}
+	
+	/**
+	 * 获取：头像
+	 */
+	public String getTouxiang() {
+		return touxiang;
+	}
+			
+}

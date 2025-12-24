@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.dao.LizhiShenpiDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.entity.LizhiShenpiEntity" id="lizhishenpiMap">
+        <result property="id" column="id"/>
+        <result property="lizhiId" column="lizhi_id"/>
+        <result property="shenpiRenId" column="shenpi_ren_id"/>
+        <result property="shenpiRenName" column="shenpi_ren_name"/>
+        <result property="shenpiJieguo" column="shenpi_jieguo"/>
+        <result property="shenpiYijian" column="shenpi_yijian"/>
+        <result property="shenpiTime" column="shenpi_time"/>
+    </resultMap>
+
+	<select id="selectList"
+		resultType="com.entity.LizhiShenpiEntity" >
+		SELECT * FROM lizhi_shenpi  lizhishenpi         
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+	<select id="selectListView"
+		resultType="com.entity.LizhiShenpiEntity" >
+		SELECT  lizhishenpi.* FROM lizhi_shenpi  lizhishenpi 	        
+        <where> 1=1 ${ew.sqlSegment}</where>
+	</select>
+	
+</mapper>
+

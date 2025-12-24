@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>投递岗位</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif; background: #f5f7fa; color: #1f2d3d; }
+    header { background: #2d8cf0; color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+    header .title { font-size: 18px; font-weight: 600; }
+    header button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    main { max-width: 720px; margin: 22px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #ebedf0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    input, select, textarea { width: 100%; padding: 10px; border: 1px solid #dcdfe6; border-radius: 4px; font-size: 14px; }
+    textarea { min-height: 80px; resize: vertical; }
+    .actions { margin-top: 16px; display: flex; gap: 10px; justify-content: flex-end; }
+    .btn { padding: 9px 16px; border-radius: 4px; border: 1px solid #2d8cf0; background: #2d8cf0; color: #fff; cursor: pointer; }
+    .btn.secondary { border: 1px solid #c0c4cc; background: #fff; color: #606266; }
+    .hint { color: #909399; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="title">投递岗位</div>
+  <div>
+    <button onclick="goBack()">返回详情</button>
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <input id="applyName" placeholder="姓名（必填）">
+    <select id="applySex">
+      <option value="">性别</option>
+      <option value="男">男</option>
+      <option value="女">女</option>
+    </select>
+    <input id="applyPhone" placeholder="联系电话（必填）">
+    <input id="applyEmail" placeholder="邮箱">
+    <input id="applyDept" placeholder="应聘部门" readonly>
+    <input id="applyJob" placeholder="应聘岗位" readonly>
+    <input id="applyXueli" placeholder="学历">
+    <input id="applyZhuanye" placeholder="专业">
+  </div>
+  <div style="margin-top:10px;">
+    <textarea id="applyWork" placeholder="工作经历"></textarea>
+  </div>
+  <div style="margin-top:8px;">
+    <textarea id="applyRemark" placeholder="备注"></textarea>
+  </div>
+  <div style="margin-top:8px;">
+    <label>简历文件（可选）：</label>
+    <input type="file" id="applyResume">
+    <div class="hint">支持通过 /file/upload 上传后自动关联</div>
+  </div>
+  <div class="actions">
+    <button class="btn secondary" onclick="goBack()">返回</button>
+    <button class="btn" onclick="submitApply()">提交</button>
+  </div>
+</main>
+
+<script>
+  const ctx = window.location.pathname.startsWith('/EHRMS') ? '/EHRMS' : '';
+  const params = new URLSearchParams(location.search);
+  const jobId = params.get('id');
+  let currentJob = null;
+
+  if (!jobId) {
+    alert('缺少岗位ID');
+    goBack();
+  }
+
+  function goBack() {
+    window.location.href = ctx + '/dist/recruitment_detail.html?id=' + jobId;
+  }
+
+  // 拉取岗位详情用于显示部门/岗位
+  fetch(ctx + '/api/zhaopin/detail/' + jobId)
+    .then(r => r.json())
+    .then(res => {
+      if (res.code === 0 && res.data) {
+        currentJob = res.data;
+        document.getElementById('applyDept').value = currentJob.bumen || '';
+        document.getElementById('applyJob').value = currentJob.zhiweiMingcheng || currentJob.zhiweiName || '';
+      } else {
+        alert(res.msg || '加载岗位失败');
+        goBack();
+      }
+    })
+    .catch(() => {
+      alert('加载岗位失败');
+      goBack();
+    });
+
+  function submitApply() {
+    if (!currentJob || !currentJob.id) {
+      alert('缺少岗位信息');
+      return;
+    }
+    const name = document.getElementById('applyName').value.trim();
+    const sex = document.getElementById('applySex').value.trim();
+    const phone = document.getElementById('applyPhone').value.trim();
+    const email = document.getElementById('applyEmail').value.trim();
+    const dept = document.getElementById('applyDept').value.trim();
+    const job = document.getElementById('applyJob').value.trim();
+    const xueli = document.getElementById('applyXueli').value.trim();
+    const zhuanye = document.getElementById('applyZhuanye').value.trim();
+    const work = document.getElementById('applyWork').value.trim();
+    const remark = document.getElementById('applyRemark').value.trim();
+    if (!name || !phone) {
+      alert('姓名和联系电话必填');
+      return;
+    }
+
+    const fileInput = document.getElementById('applyResume');
+    const theFile = fileInput.files[0];
+
+    const sendPayload = (resumeFile) => {
+      fetch(ctx + '/api/recruitment/toudi/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          zhaopinId: currentJob.id,
+          zhiwei: job,
+          bumen: dept,
+          xingming: name,
+          xingbie: sex,
+          lianxidianhua: phone,
+          email,
+          xueli,
+          zhuanye,
+          gongzuojingli: work,
+          remark,
+          jianli: resumeFile
+        })
+      }).then(r => r.json()).then(res => {
+        if (res.code === 0) {
+          alert('投递成功');
+          goBack();
+        } else {
+          alert(res.msg || '提交失败');
+        }
+      }).catch(() => alert('提交失败'));
+    };
+
+    if (theFile) {
+      const fd = new FormData();
+      fd.append('file', theFile);
+      fetch(ctx + '/file/upload', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(res => {
+          if (res.code === 0 && res.file) {
+            sendPayload(res.file);
+          } else {
+            alert(res.msg || '上传失败');
+          }
+        })
+        .catch(() => alert('上传失败'));
+    } else {
+      sendPayload(null);
+    }
+  }
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

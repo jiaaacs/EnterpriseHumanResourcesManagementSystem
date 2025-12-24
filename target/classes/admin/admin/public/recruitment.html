@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加入我们 - 企业人力资源管理系统</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; background: #f5f7fa; color: #1f2d3d; }
+        header { background: #2d8cf0; color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+        header .title { font-size: 20px; font-weight: 600; }
+        header a { color: #fff; text-decoration: none; font-size: 14px; }
+        .page { max-width: 1080px; margin: 24px auto 48px; padding: 0 16px; }
+        .filter-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+        .filter-bar select { padding: 8px 10px; border: 1px solid #dcdfe6; border-radius: 4px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+        .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #ebedf0; display: flex; flex-direction: column; gap: 8px; }
+        .card h3 { margin: 0; font-size: 18px; display: flex; gap: 8px; align-items: center; }
+        .badge { padding: 2px 8px; border-radius: 4px; font-size: 12px; color: #fff; }
+        .badge.on { background: #19be6b; }
+        .badge.off { background: #c0c4cc; }
+        .meta { color: #606266; font-size: 13px; display: flex; flex-wrap: wrap; gap: 10px; }
+        .section { font-size: 13px; color: #303133; line-height: 1.6; }
+        .section h4 { margin: 0 0 6px 0; font-size: 14px; color: #1f2d3d; }
+        .empty { text-align: center; padding: 40px 0; color: #909399; }
+        footer { text-align: center; color: #909399; font-size: 12px; padding: 24px 0; }
+        button.back { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        button.back:hover { border-color: #fff; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="title">加入我们 · 企业人力资源管理系统</div>
+    <button class="back" onclick="goHome()">返回首页</button>
+</header>
+<div class="page">
+    <div class="filter-bar">
+        <label for="positionFilter">按职位筛选：</label>
+        <select id="positionFilter">
+            <option value="">全部职位</option>
+        </select>
+    </div>
+    <div id="cards" class="cards"></div>
+</div>
+<footer>直投邮箱/电话沟通，面试通过后由管理员在系统录入员工信息。</footer>
+
+<script>
+    const ctx = window.location.pathname.startsWith('/EHRMS') ? '/EHRMS' : '';
+    const api = ctx + '/api/zhaopin';
+
+    function goHome() {
+        window.location.href = ctx + '/dist/index.html#/login';
+    }
+
+    function fetchList() {
+        const zhiweiId = document.getElementById('positionFilter').value;
+        const url = zhiweiId ? api + '/byZhiwei/' + zhiweiId : api + '/list';
+        fetch(url)
+            .then(r => r.json())
+            .then(res => {
+                if (res.code === 0) {
+                    renderCards(res.data || []);
+                    buildFilter(res.data || []);
+                } else {
+                    renderError(res.msg || '加载失败');
+                }
+            })
+            .catch(() => renderError('网络错误'));
+    }
+
+    // 构建职位下拉选项（优先使用职位名称/岗位名称）
+    function buildFilter(list) {
+        const select = document.getElementById('positionFilter');
+        const current = select.value;
+        const options = new Map();
+        list.forEach(i => {
+            if (!i.zhiweiId) return;
+            const name = i.zhiweiMingcheng || i.zhiweiName || i.zhiweiDesc;
+            if (name) options.set(i.zhiweiId, name);
+        });
+        select.innerHTML = '<option value=\"\">全部职位</option>' + Array.from(options.entries())
+            .map(([id, name]) => `<option value=\"${id}\">${name}</option>`).join('');
+        if (options.has(Number(current))) {
+            select.value = current;
+        }
+    }
+
+    // 点击某一条招聘信息，跳转到详情页（访客无需登录）
+    function goDetail(id) {
+        if (!id) return;
+        window.location.href = ctx + '/dist/recruitment_detail.html?id=' + id;
+    }
+
+    function renderCards(list) {
+        const box = document.getElementById('cards');
+        box.innerHTML = '';
+        if (!list || list.length === 0) {
+            box.innerHTML = '<div class=\"empty\">暂无招聘信息</div>';
+            return;
+        }
+        list.forEach(item => {
+            const status = Number(item.zhaopinStatus) === 1 ? '<span class=\"badge on\">招聘中</span>' : '<span class=\"badge off\">已截止</span>';
+            const html = `
+            <div class="card" onclick="goDetail(${item.id})" style="cursor:pointer;">
+              <h3>${item.zhiweiMingcheng || item.zhiweiName || '未命名岗位'} ${status}</h3>
+              <div class="meta">
+                <span>招聘人数：${item.zhaopinNum || '-'}</span>
+                <span>工作地点：${item.gongzuoDidian || '-'}</span>
+                <span>发布时间：${formatDate(item.createTime)}</span>
+                ${item.endTime ? `<span>截止：${formatDate(item.endTime)}</span>` : ''}
+              </div>
+              <div class="section">
+                <h4>岗位职责</h4>
+                <div>${item.zhiweiDesc || '未填写'}</div>
+              </div>
+              <div class="section">
+                <h4>任职要求</h4>
+                <div>${item.renzhiYaojian || '未填写'}</div>
+              </div>
+              <div class="section">
+                <h4>联系方式</h4>
+                <div>联系人：${item.contactPerson || '未提供'}</div>
+                <div>电话：${item.contactPhone || '未提供'}</div>
+                <div>邮箱：${item.contactEmail || '未提供'}</div>
+              </div>
+            </div>`;
+            box.insertAdjacentHTML('beforeend', html);
+        });
+    }
+
+    function renderError(msg) {
+        document.getElementById('cards').innerHTML = `<div class="empty">${msg}</div>`;
+    }
+
+    function formatDate(val) {
+        if (!val) return '-';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return val;
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
+        return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    document.getElementById('positionFilter').addEventListener('change', fetchList);
+    fetchList();
+</script>
+</body>
+</html>

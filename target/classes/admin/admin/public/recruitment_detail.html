@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位详情 - 加入我们</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Segoe UI","Helvetica Neue",Arial,sans-serif; background: #f5f7fa; color: #1f2d3d; }
+        header { background: #2d8cf0; color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+        header .title { font-size: 18px; font-weight: 600; }
+        header button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.6); padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+        main { max-width: 960px; margin: 22px auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #ebedf0; }
+        h2 { margin: 0 0 8px 0; }
+        .meta { color: #606266; font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+        .section { font-size: 14px; color: #303133; line-height: 1.7; margin-top: 10px; }
+        .section h4 { margin: 0 0 6px 0; font-size: 15px; color: #1f2d3d; }
+        .actions { margin-top: 16px; display: flex; gap: 10px; }
+        .btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #2d8cf0; background: #2d8cf0; color: #fff; cursor: pointer; }
+        .btn.back { border: 1px solid #c0c4cc; background: #fff; color: #606266; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="title">岗位详情</div>
+    <div>
+        <button class="back" onclick="goBack()">返回列表</button>
+    </div>
+</header>
+<main>
+    <h2 id="title">加载中...</h2>
+    <div id="meta" class="meta"></div>
+    <div class="section">
+        <h4>岗位职责</h4>
+        <div id="duty">加载中...</div>
+    </div>
+    <div class="section">
+        <h4>任职要求</h4>
+        <div id="requirement">加载中...</div>
+    </div>
+    <div class="section">
+        <h4>联系方式</h4>
+        <div id="contact">加载中...</div>
+    </div>
+    <div class="actions">
+        <button class="back btn back" onclick="goBack()">返回列表</button>
+        <button class="btn" onclick="goApply()">我要投递</button>
+    </div>
+</main>
+
+<script>
+    const ctx = window.location.pathname.startsWith('/EHRMS') ? '/EHRMS' : '';
+    const params = new URLSearchParams(location.search);
+    const jobId = params.get('id');
+
+    if (!jobId) {
+        alert('缺少岗位ID');
+        goBack();
+    }
+
+    function goBack() {
+        window.location.href = ctx + '/dist/recruitment.html';
+    }
+
+    function goApply() {
+        window.location.href = ctx + '/dist/apply.html?id=' + jobId;
+    }
+
+    function formatDate(val) {
+        if (!val) return '-';
+        const d = new Date(val);
+        if (isNaN(d.getTime())) return val;
+        const m = (d.getMonth() + 1).toString().padStart(2, '0');
+        const day = d.getDate().toString().padStart(2, '0');
+        return `${d.getFullYear()}-${m}-${day}`;
+    }
+
+    function render(item) {
+        document.getElementById('title').innerText = (item.zhiweiMingcheng || item.zhiweiName || '岗位详情') + ' ' + (Number(item.zhaopinStatus) === 1 ? '【招聘中】' : '【已截止】');
+        document.getElementById('meta').innerHTML = `
+          <span>部门：${item.bumen || '-'}</span>
+          <span>招聘人数：${item.zhaopinNum || '-'}</span>
+          <span>地点：${item.gongzuoDidian || '-'}</span>
+          <span>开始：${formatDate(item.startTime)}</span>
+          <span>截止：${formatDate(item.endTime)}</span>
+          <span>发布：${formatDate(item.createTime)}</span>
+        `;
+        document.getElementById('duty').innerText = item.zhiweiDesc || '未填写';
+        document.getElementById('requirement').innerText = item.renzhiYaojian || '未填写';
+        document.getElementById('contact').innerHTML = `
+          <div>联系人：${item.contactPerson || '未提供'}</div>
+          <div>电话：${item.contactPhone || '未提供'}</div>
+          <div>邮箱：${item.contactEmail || '未提供'}</div>
+        `;
+    }
+
+    fetch(ctx + '/api/zhaopin/detail/' + jobId)
+        .then(r => r.json())
+        .then(res => {
+            if (res.code === 0 && res.data) {
+                render(res.data);
+            } else {
+                alert(res.msg || '加载失败');
+                goBack();
+            }
+        })
+        .catch(() => {
+            alert('网络错误');
+            goBack();
+        });
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.mapper.ZhaopinxinxiMapper">
+
+    <!-- 查询所有招聘中岗位 -->
+    <select id="getAllRecruiting" resultType="com.entity.ZhaopinxinxiEntity">
+        SELECT *
+        FROM zhaopinxinxi
+        WHERE zhaopin_status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 按岗位分类查询 -->
+    <select id="getByZhiweiId" parameterType="long" resultType="com.entity.ZhaopinxinxiEntity">
+        SELECT *
+        FROM zhaopinxinxi
+        WHERE zhiwei_id = #{id}
+          AND zhaopin_status = 1
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 详情 -->
+    <select id="getDetail" parameterType="long" resultType="com.entity.ZhaopinxinxiEntity">
+        SELECT *
+        FROM zhaopinxinxi
+        WHERE id = #{id}
+    </select>
+
+</mapper>
